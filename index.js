@@ -643,6 +643,22 @@ function createServer() {
 // ============================================================================
 const app = express();
 app.use(express.json({ limit: "4mb" }));
+const MCP_API_KEY = process.env.MCP_API_KEY;
+
+app.use(["/mcp", "/sse", "/messages", "/files"], (req, res, next) => {
+  const auth = req.get("authorization") || "";
+
+  if (!MCP_API_KEY) {
+    return res.status(503).json({ error: "Authentication not configured" });
+  }
+
+  if (auth !== `Bearer ${MCP_API_KEY}`) {
+    return res.status(401).json({ error: "Unauthorized" });
+  }
+
+  next();
+});
+
 
 // Penyimpanan transport per session
 /** @type {Record<string, StreamableHTTPServerTransport | SSEServerTransport>} */
