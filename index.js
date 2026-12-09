@@ -645,8 +645,8 @@ const app = express();
 app.use(express.json({ limit: "4mb" }));
 const MCP_API_KEY = process.env.MCP_API_KEY;
 
-app.use(["/mcp", "/sse", "/messages"], (req, res, next) => 
-
+app.use(["/mcp", "/sse", "/messages"], (req, res, next) => {
+  const auth = req.get("authorization") || "";
 
   if (!MCP_API_KEY) {
     return res.status(503).json({ error: "Authentication not configured" });
